@@ -607,7 +607,7 @@ async function presBeat(){try{const list=await presList();if(!list||!UID)return;
  const mine=list.find(x=>x.uid==UID);let room=mine?mine.room:0;
  if(!room){const cnt={};list.forEach(x=>{cnt[x.room]=(cnt[x.room]||0)+1});room=1;while((cnt[room]||0)>=ROOM_MAX)room++}
  MYROOM=room;PLN=list.length+(mine?0:1);
- await DB.doc('presence/'+UID).set({uid:UID,name:MYNAME()||'NGƯỜI CHƠI',room,t:Date.now()})}catch(e){}}
+ await DB.doc('presence/'+UID).set({uid:UID,name:MYNAME()||'NGƯỜI CHƠI',room,t:Date.now()})}catch(e){msg('LỖI ONLINE: '+(e.code||e.message))}}
 async function showPlayers(){const box=$('pll');$('plm').classList.add('show');box.innerHTML='';
  const list=await presList();if(!list){box.textContent='CẦN KẾT NỐI ĐỂ XEM';return}
  if(!list.length){box.textContent='CHƯA CÓ AI ONLINE';return}
