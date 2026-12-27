@@ -132,6 +132,7 @@ body{position:relative}
 #rd{inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:12}#ap.show,#rd.show{display:flex}
 #frw{left:1.5cqw;bottom:1.5cqw;display:flex;flex-direction:row;align-items:flex-end;gap:.5cqw}#frw #fr{width:7.6cqw}#bio{display:none;font-size:.6cqw;line-height:1.4;color:#9fe8ff;text-align:left;white-space:pre-line;text-shadow:.12cqw .12cqw #000}#bio.show{display:block}#bbn{top:22cqh;left:50%;transform:translateX(-50%);font-size:3cqw;color:#9fe8ff;text-shadow:.3cqw .3cqw #000;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}#bbn.show{opacity:1}
 #rbp{font-size:1cqw;padding:0 .5cqw;margin-left:.3cqw}
+#nm{inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:15}#nm.show{display:flex}
 #fs{inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:14}#fs.show{display:flex}
 .apc{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.8cqw}
 .ap-row{display:flex;gap:1cqw;align-items:center;flex-wrap:wrap}
@@ -173,6 +174,7 @@ body{position:relative}
 <div id="rd" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>CODE &amp; QUÀ</span><button id="rdx">X</button></div><div class="ap-row"><input id="rdc" placeholder="NHẬP CODE" maxlength="20"><button id="rdb">NHẬN CODE</button></div><div class="ap-row"><input id="rdn" placeholder="TÊN NGƯỜI CHƠI" maxlength="20"><button id="rdg">NHẬN QUÀ TẶNG</button></div><div id="rdm" class="gi"></div></div></div>
 <div id="fs" class="a"><div class="gbox pn" style="width:50cqw;height:auto;text-align:center"><div class="gh"><span>CHÀO MỪNG!</span></div><div class="gi">QUAY MIỄN PHÍ 1 LẦN · CHẮC CHẮN RARE HOẶC EPIC</div><div id="fsr" class="gi"></div><div class="gbt"><button id="fsb">QUAY</button></div></div></div>
 <div id="plm" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>NGƯỜI CHƠI ONLINE</span><button id="plx">X</button></div><div id="pll" class="apc"></div></div></div>
+<div id="nm" class="a"><div class="gbox pn" style="width:50cqw;height:auto;text-align:center"><div class="gh"><span>TẠO TÊN NHÂN VẬT</span></div><div class="ap-row" style="justify-content:center"><input id="nmi" placeholder="TÊN NHÂN VẬT" maxlength="12"><button id="nmb">XÁC NHẬN</button></div></div></div>
 <div id="msg" class="a"></div>
 <div id="gp" class="a"><div class="gbox pn"><div class="gh"><span>HERO SUMMON</span><span id="pg"></span><button id="gx">X</button></div><div class="tabs"><button id="t1" class="on">SUMMON</button><button id="t2">HEROES</button></div><div id="gb"></div></div></div>
 <div id="hd" class="a"><div class="hbox pn" id="hdb"></div></div>
@@ -560,7 +562,7 @@ $('stb').onclick=()=>{const s=$('stp');s.className=s.className.includes('show')?
 $('fr').onclick=()=>msg('INVITE FRIENDS +5% EACH');
 const MB=document.querySelector('#menu [data-m=heroes]'),MS=document.querySelector('#menu [data-m=shop]');
 $('gp2').onclick=()=>openP(1);$('pl').onclick=()=>showPlayers();
-function pln(){$('pl').innerHTML='<i class="ic i-ppl"></i>PLAYERS <em>'+PLN+'</em>'}pln();setInterval(pln,5000);
+var PLN=0;function pln(){$('pl').innerHTML='<i class="ic i-ppl"></i>PLAYERS <em>'+PLN+'</em>'}pln();setInterval(pln,5000);
 
 /* ---- bảng chi tiết hero ---- */
 const EL={vegeta:['SOLAR','#ffd23a'],piccolo:['NATURE','#6bffb0'],frieza:['SPIRIT','#ff6fb5'],goku:['KI','#6bd0ff'],duskhunter:['SHADOW','#7a8aff'],heroine:['FIRE','#ff7a2f'],spearman:['WIND','#8fe3ff'],swordsman:['ICE','#9fe8ff'],fanscholar:['NATURE','#6bffb0'],archer:['WIND','#ffd166'],twinblade:['SHADOW','#c8b8ff'],monk:['THUNDER','#fff27a'],saber:['STORM','#fff6a8'],staffbeggar:['SPIRIT','#d9b8ff'],crimson:['BLOOD','#ff4a6a'],solarblade:['SOLAR','#ffd23a'],tanjiro:['FIRE','#ff7a2f']};
@@ -588,7 +590,7 @@ drawSpr({isH:1,d:{k:'heroine'},x:200+a1*16,y:215,a:a1,i:0});drawSpr({B:1,k:2,kin
 fx.forEach(f=>f.t++);fx=fx.filter(f=>f.t<f.m);fx.forEach(drawFx);
 let real=Math.min(LD/TOT,1)*100;if(n-t0>9000)real=100;lp+=(Math.min(real,(n-t0)/2800*100)-lp)*.08;const v=lp>99.4?100:Math.floor(lp);
 $('lt').textContent='LOADING '+v+'%';$('lbu').style.width=v+'%';
-if(v==100&&!ldone)ldone=n;if(ldone&&n-ldone>600){go=1;fx=[];T=0;$('ld').className='off';setTimeout(()=>$('ld').style.display='none',800);spawn();if(NEW)setTimeout(showFree,900)}}
+if(v==100&&!ldone)ldone=n;if(ldone&&n-ldone>600){go=1;fx=[];T=0;$('ld').className='off';setTimeout(()=>$('ld').style.display='none',800);spawn();setTimeout(startIntro,900)}}
 function loop(n){acc=Math.min(acc+n-last,100);last=n;
 if(!go){ldraw(n);requestAnimationFrame(loop);return}
 while(acc>=16.7){acc-=16.7;if(!paused&&!modal)for(let i=0;i<speed;i++)upd()}
@@ -597,7 +599,7 @@ buildCards();hud();requestAnimationFrame(loop);
 const ULR={R:1,SR:1.5,SSR:2,MYT:2.5,SEC:2};
 $('rbp').onclick=()=>msg('NẠP RUBY SẮP RA MẮT');
 /* ---- ROOM + DANH SÁCH NGƯỜI CHƠI THẬT (mỗi phòng tối đa 15 người) ---- */
-const ROOM_MAX=15,PRES_TTL=90e3;let PLN=0,MYROOM=0;
+const ROOM_MAX=15,PRES_TTL=90e3;let MYROOM=0;
 async function presList(){if(!DB)return null;const snap=await DB.collection('presence').get();const now=Date.now();return (snap.docs||[]).map(d=>d.data()).filter(x=>x&&now-x.t<PRES_TTL)}
 async function presBeat(){try{const list=await presList();if(!list||!UID)return;
  const mine=list.find(x=>x.uid==UID);let room=mine?mine.room:0;
@@ -610,6 +612,11 @@ async function showPlayers(){const box=$('pll');$('plm').classList.add('show');b
  list.sort((a,b)=>a.room-b.room).forEach(x=>{const el=document.createElement('div');el.className='ap-item';
   const t=document.createElement('span');t.textContent='SERVER '+x.room+'  ·  '+x.name+'  ·  ID '+x.uid;el.append(t);box.append(el)})}
 $('plx').onclick=()=>$('plm').classList.remove('show');
+function startIntro(){
+ if(MYNAME()){if(NEW)showFree();return}
+ $('nm').classList.add('show');modal=1;
+ $('nmb').onclick=()=>{const n=$('nmi').value.trim();if(!n){msg('NHẬP TÊN');return}
+  localStorage.setItem('pdwname',n.toUpperCase());$('nm').classList.remove('show');modal=0;if(NEW)showFree()}}
 /* người mới: quay miễn phí 1 lần, chắc chắn ra RARE hoặc EPIC */
 const NEW=!localStorage.getItem('pdw2');
 function freeRoll(){const pool=HD.filter(d=>d.r=='R'||d.r=='SR');const d=pool[Math.floor(Math.random()*pool.length)];own[d.k]=(own[d.k]||0)+1;if(!team.length)team=[d.k];return d}
