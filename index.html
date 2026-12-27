@@ -157,8 +157,7 @@ body{position:relative}
 .hs{font-size:.5cqw}.hd2{font-size:.48cqw}.he div{font-size:.5cqw}.hf button{font-size:.62cqw}
 #cards{left:50%;transform:translateX(-50%) scale(.8);transform-origin:center bottom}
 @keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body>
 <div id="rot">Xoay ngang điện thoại để chơi</div>
 <div id="g"><canvas id="c"></canvas>
@@ -172,7 +171,7 @@ body{position:relative}
 <div id="menu" class="a"><button data-m="play" style="--c:#c0392b"><i class="ic i-play"></i>PLAY</button><button data-m="heroes" style="--c:#7a3df0"><i class="ic i-heroes"></i>HEROES</button><button data-m="bag" style="--c:#c9701a"><i class="ic i-bag"></i>BAG</button><button data-m="pets" style="--c:#c9a227"><i class="ic i-pets"></i>PETS</button><button data-m="guild" style="--c:#1f8a4a"><i class="ic i-guild"></i>GUILD</button><button data-m="more" style="--c:#2f7ea0"><i class="ic i-more"></i>MORE</button><button data-m="shop" style="--c:#d03a8a"><i class="ic i-shop"></i>SHOP</button></div>
 <button id="sum" class="a"><i class="ic i-orb"></i>SUMMON</button>
 <div id="bbn" class="a"></div>
-<div id="ap" class="a"><div class="gbox pn" style="width:62cqw;height:76cqh"><div class="gh"><span>ADMIN</span><button id="apx">X</button></div><div class="tabs"><button data-t="hero">HERO</button><button data-t="cur">TIỀN</button><button data-t="code">CODE</button><button data-t="biome">BIOME</button><button data-t="adm">ADMIN</button></div><div id="apc" class="apc"></div></div></div>
+<div id="ap" class="a"><div class="gbox pn" style="width:62cqw;height:76cqh"><div class="gh"><span>ADMIN</span><button id="apx">X</button></div><div class="tabs"><button data-t="hero">HERO</button><button data-t="cur">TIỀN</button><button data-t="code">CODE</button><button data-t="biome">BIOME</button><button data-t="adm">ADMIN</button><button data-t="plr">NGƯỜI</button><button data-t="logout">THOÁT</button></div><div id="apc" class="apc"></div></div></div>
 <div id="rd" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>CODE</span><button id="rdx">X</button></div><div class="ap-row"><input id="rdc" placeholder="NHẬP CODE" maxlength="20"><button id="rdb">NHẬN CODE</button></div><div id="rdm" class="gi"></div></div></div>
 <div id="fs" class="a"><div class="gbox pn" style="width:50cqw;height:auto;text-align:center"><div class="gh"><span>CHÀO MỪNG!</span></div><div class="gi">QUAY MIỄN PHÍ 1 LẦN · CHẮC CHẮN RARE HOẶC EPIC</div><div id="fsr" class="gi"></div><div class="gbt"><button id="fsb">QUAY</button></div></div></div>
 <div id="plm" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>NGƯỜI CHƠI ONLINE</span><button id="plx">X</button></div><div id="pll" class="apc"></div></div></div>
@@ -189,7 +188,8 @@ try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
 const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),w,h)};
 const rnd=n=>Math.floor(Math.random()*n);
 let wave=1,best=1,lv=1,xp=0,gem=0,sm=0,T=0,shake=0,clr=0,auto=true,paused=false,speed=1,en=[],pr=[],fx=[],tx=[];
-try{best=+localStorage.getItem('pdw')||1}catch(e){}
+(function(){try{if(localStorage.getItem('pdw4'))return;if((localStorage.getItem('pdwname3')||'')!=='HOANGANH53')return;for(const k of ['pdw3','pdw2']){const v=localStorage.getItem(k);if(v&&v[0]==='{'){localStorage.setItem('pdw4',v);return}}}catch(e){}})();
+try{best=+localStorage.getItem('pdwbest4')||1}catch(e){}
 const HD=[
 {k:'crimson',n:'CRIMSON RONIN',g:'SAMURAI',r:'SEC',sk:'iai',ul:'bloodmoon'},
 {k:'heroine',n:'CRIMSON BLADE',g:'SWORDSWOMAN',r:'SSR',sk:'ember',ul:'phoenix'},
@@ -217,7 +217,7 @@ const heroes=[],own={};let team=[],pity=0,ruby=0,coins=0,hl={},aw={},ST={kills:0
 const RM={R:.7,SR:1,SSR:1.5,MYT:2.5,SEC:2},SB={R:1,SR:2,SSR:3,MYT:5,SEC:5},RN={R:'RARE',SR:'EPIC',SSR:'LEGEND',MYT:'MYTHIC',SEC:'SECRET'},stars=(d,n)=>Math.min(6,SB[d.r]+Math.max(0,(n||1)-1)),mult=h=>(1+.12*(lv-1))*(1+.3*(h.st-1))*RM[h.d.r]*(1+.1*((hl[h.d.k]||1)-1))*(aw[h.d.k]?1.5:1);
 function restat(){heroes.forEach(h=>{const r=h.mh?h.hp/h.mh:1;h.mh=Math.round(300*mult(h));h.at=Math.round(45*mult(h));h.hp=Math.round(h.mh*r)})}
 function mkTeam(){heroes.length=0;team.forEach((k,i)=>heroes.push({d:HD.find(x=>x.k==k),isH:1,i,hx:HX[i],x:HX[i],y:HY[i],st:own[k]||1,cd:20+i*8,en:0,a:0,fl:0,dead:0,hp:0,mh:0,at:0}));restat();heroes.forEach(u=>u.hp=u.mh)}
-try{const S=JSON.parse(localStorage.getItem('pdw2'));if(S){Object.keys(own).forEach(k=>delete own[k]);Object.assign(own,S.own);team=S.team.filter(k=>own[k]);if(!team.length)team=['heroine'];gem=S.gem;lv=S.lv||1;xp=S.xp||0;pity=S.pity||0;ruby=S.ruby||0;coins=S.coins||0;Object.assign(hl,S.hl||{});Object.assign(aw,S.aw||{});Object.assign(ST,S.ST||{});bte=S.bte||0;wave=Math.max(1,S.wave||1);best=Math.max(best,S.best||1,wave)}else{gem=300;coins=300}}catch(e){gem=300;coins=300}
+try{const S=JSON.parse(localStorage.getItem('pdw4'));if(S){Object.keys(own).forEach(k=>delete own[k]);Object.assign(own,S.own);team=S.team.filter(k=>own[k]);if(!team.length)team=['heroine'];gem=S.gem;lv=S.lv||1;xp=S.xp||0;pity=S.pity||0;ruby=S.ruby||0;coins=S.coins||0;Object.assign(hl,S.hl||{});Object.assign(aw,S.aw||{});Object.assign(ST,S.ST||{});bte=S.bte||0;wave=Math.max(1,S.wave||1);best=Math.max(best,S.best||1,wave)}else{gem=300;coins=300}}catch(e){gem=300;coins=300}
 if(!bte)bte=Date.now()+144e5;mkTeam();
 /* ---------- sprite ---------- */
 const SH={},O='#150b18',SC=document.createElement('canvas'),sx=SC.getContext('2d');SC.width=120;SC.height=90;
@@ -335,7 +335,7 @@ en.push({B:b,k,i,x:(b?430:EXs[i])+170+i*16,y:b?206:EYs[i],tx:b?430:EXs[i],hp,mh:
 ph='enter';ct=0;pr=[];tq=[];ti=0;ev=[];heroes.forEach(u=>{u.stn=u.brn=u.vn=u.wk=u.bf=u.sh=0;u.ox=0;u.tw=null});cut=null;msg((Bw?'BOSS STAGE '+wave:WD[k].n+' - STAGE '+wave)+' · QUÁI '+tr.n)}
 const near=(u,l)=>{let b=null,d=1e9;for(const o of l)if(!o.dead){const e=Math.abs(o.x-u.x);if(e<d){d=e;b=o}}return b};
 function hit(u,d,cr){if(u.dead)return;d=Math.round(d*(u.vn>0?1.3:1));if(!u.isH)d=Math.round(d*BIO.dmg);if(u.sh>0){const a=Math.min(u.sh,d);u.sh-=a;d-=a}u.hp-=d;u.fl=6;u.en=Math.min(100,(u.en||0)+12);tx.push({x:u.x+rnd(8)-4,y:u.y-(u.B?72:50),s:cr?d+'!':d,t:0,c:cr?'#ffd166':u.isH?'#ff6b6b':'#fff',z:cr?12:8});
-if(u.hp<=0){u.hp=0;u.dead=1;if(!u.isH){const LK=BIO.luck;gem+=Math.round((1+Math.floor(wave/4))*LK);xp+=4+wave;coins+=Math.round((1+Math.floor(wave/3))*LK);ST.kills++;while(xp>=40*lv){xp-=40*lv;lv++;restat();heroes.forEach(h=>{if(!h.dead)h.hp=Math.min(h.mh,h.hp+h.mh*.2)});msg('LEVEL UP!')}}}}
+if(u.hp<=0){u.hp=0;u.dead=1;if(!u.isH){const LK=BIO.luck;gem+=Math.round(Math.max(10,wave)*LK);xp+=4+wave;coins+=Math.round((2+Math.floor(wave/2))*LK);ST.kills++;hud();while(xp>=40*lv){xp-=40*lv;lv++;restat();heroes.forEach(h=>{if(!h.dead)h.hp=Math.min(h.mh,h.hp+h.mh*.2)});msg('LEVEL UP!')}}}}
 function shoot(f,t,d,cr){const k=f.isH?PK[f.d.k]||PK.heroine:PKE[f.kind]||EK[f.k];pr.push({x:f.x+10*(f.isH?1:-1),y:f.y-22,tg:t,dm:d,cr,col:k[1],fk:k[0],ik:k[2],sc:f.B?1.6:1,age:0,ang:f.isH?0:Math.PI,tm:f.isH});fx.push({t:0,m:12,k:'spark',x:f.x+10*(f.isH?1:-1),y:f.y-22,c:k[1]})}
 const CF={beam:1,bolt:1,fire:1,ring:1,flash:1},PKE={soldier:['sword_qi','#ffd9a0','tiger_claw'],skeleton:['moon_arc','#e8e8d0','tiger_claw'],wolf:['moon_arc','#9aa6c8','tiger_claw'],toad:['qi_palm','#9acd32','ink_splash'],foxdemon:['moon_arc','#ff7a2f','tiger_claw'],ghost:['qi_palm','#6bd0ff','ink_splash'],fallenimmortal:['sword_qi','#c06bff','frost_shard'],jiaolong:['qi_palm','#2fd0b5','ink_splash'],ninetail:['moon_arc','#ff5a3a','tiger_claw']};
 const SK={
@@ -519,7 +519,7 @@ d.innerHTML='<canvas width="64" height="64"></canvas><div><b>'+u.d.n+'</b><small
 $('cards').appendChild(d);d.onclick=()=>cast(u);return d});pt()}
 function hud(){$('rb').textContent=fmt(ruby);$('cn').textContent=fmt(coins);$('lv').textContent=lv;$('xb').style.width=100*xp/(40*lv)+'%';$('xt').textContent=xp+'/'+40*lv+' XP';$('wv').textContent=(wave%5==0?'BOSS STAGE ':'STAGE ')+wave;$('bs').innerHTML='<span>BEST '+best+'</span><span class="rd">BOSS IN '+(wave%5==0?0:5-wave%5)+' 🔥</span><span>⚡ '+heroes.reduce((s,u)=>s+(u.mh/2+u.at*5|0),0)+'</span>';MB.classList.toggle('dot',team.some(k=>coins>=30*(hl[k]||1)));MS.classList.toggle('dot',gem>=30);$('gem').textContent=gem;
 cards.forEach((d,i)=>{const u=heroes[i];if(!u)return;const v=d.querySelectorAll('u');d.className='card'+(u.dead?' dead':u.en>=100?' ready':'');d.querySelector('.st').textContent='★'.repeat(stars(u.d,u.st))+' LV'+(hl[u.d.k]||1);v[0].style.width=100*u.hp/u.mh+'%';v[1].style.width=u.en+'%';const t=d.querySelectorAll('em');t[0].textContent=(u.hp|0)+'/'+u.mh;t[1].textContent=u.en>=100?'READY':''})}
-function save(){try{localStorage.setItem('pdw2',JSON.stringify({own,team,gem,best,lv,xp,pity,wave,ruby,coins,hl,aw,ST,bte}));localStorage.setItem('pdw',best)}catch(e){}}
+function save(){try{const SO={own,team,gem,best,lv,xp,pity,wave,ruby,coins,hl,aw,ST,bte};localStorage.setItem('pdw4',JSON.stringify(SO));syncState(SO);localStorage.setItem('pdwbest4',best)}catch(e){}}
 let sub=1,fsel='ALL',sel='heroine',selSlot=-1,skipA=0,autoS=0,lastP=[1,0];
 const feat=()=>{const s=HD.filter(d=>d.r=='MYT');return s[Math.floor(Date.now()/36e5)%s.length]};
 function roll(g,pm){if(Math.random()*100<.01)return HD[0];
@@ -527,7 +527,7 @@ if(pity>=999){pity=0;return feat()}
 const y=Math.random()*100;let r=pm?(y<4?'SSR':y<55?'SR':'R'):(y<1?'SSR':y<30?'SR':'R');
 if(g&&r=='R')r='SR';pity+=pm?5:1;const p=HD.filter(d=>d.r==r);return p[rnd(p.length)]}
 function pull(n,pm){const c=pm?10:n==1?30:n==10?270:1300;if(pm?ruby<c:gem<c){msg(pm?'NOT ENOUGH ♥':'NOT ENOUGH ◆');return 0}if(pm)ruby-=c;else gem-=c;lastP=[n,pm];ST.pulls+=n;const out=[];
-for(let i=0;i<n;i++){const d=roll((n>=10||pm)&&i==n-1&&out.every(o=>o.d.r=='R'),pm),had=own[d.k]>0,mx=own[d.k]>=5;if(mx)gem+=20;else own[d.k]=(own[d.k]||0)+1;out.push({d,t:!had?'NEW!':mx?'MAX +20◆':'★'+stars(d,own[d.k])});if(d.r=='SEC')msg('SECRET HERO!!');if(d.r=='MYT')msg('MYTHIC HERO!!')}
+for(let i=0;i<n;i++){const d=roll((n>=10||pm)&&i==n-1&&out.every(o=>o.d.r=='R'),pm),had=own[d.k]>0,mx=own[d.k]>=5;if(mx)coins+=50;else own[d.k]=(own[d.k]||0)+1;out.push({d,t:!had?'NEW!':mx?'MAX +50●':'★'+stars(d,own[d.k])});if(d.r=='SEC')msg('SECRET HERO!!');if(d.r=='MYT')msg('MYTHIC HERO!!')}
 heroes.forEach(u=>u.st=own[u.d.k]||1);restat();save();panel(out);
 if(autoS){clearTimeout(pull.t);pull.t=setTimeout(()=>{if(!autoS||!modal||tab!=1)return;if(out.some(o=>o.d.r=='SSR'||o.d.r=='SEC'||o.d.r=='MYT')){autoS=0;panel(out)}else if(!pull(n,pm)){autoS=0;panel()}},1500)}
 return out}
@@ -600,16 +600,11 @@ draw();if(T%6==0)hud();requestAnimationFrame(loop)}
 buildCards();hud();requestAnimationFrame(loop);
 const ULR={R:1,SR:1.5,SSR:2,MYT:2.5,SEC:2};
 $('rbp').onclick=()=>msg('NẠP RUBY SẮP RA MẮT');
-/* ---- ROOM + DANH SÁCH NGƯỜI CHƠI THẬT (mỗi phòng tối đa 15 người) ---- */
-const ROOM_MAX=15,PRES_TTL=90e3;let MYROOM=0;
-async function presList(){if(!DB)return null;const snap=await DB.collection('presence').get();const now=Date.now();return (snap.docs||[]).map(d=>d.data()).filter(x=>x&&now-x.t<PRES_TTL)}
-async function presBeat(){try{const list=await presList();if(!list||!UID)return;
- const mine=list.find(x=>x.uid==UID);let room=mine?mine.room:0;
- if(!room){const cnt={};list.forEach(x=>{cnt[x.room]=(cnt[x.room]||0)+1});room=1;while((cnt[room]||0)>=ROOM_MAX)room++}
- MYROOM=room;PLN=list.length+(mine?0:1);
- await DB.doc('presence/'+UID).set({uid:UID,name:MYNAME()||'NGƯỜI CHƠI',room,t:Date.now()})}catch(e){msg('LỖI ONLINE: '+(e.code||e.message))}}
+/* ---- DANH SÁCH NGƯỜI CHƠI ONLINE (server) ---- */
+async function presList(){if(!DB)return null;const snap=await DB.collection('presence').get();return (snap.docs||[]).map(d=>d.data()).filter(Boolean)}
+async function presBeat(){try{if(!DB||!UID)return;await DB.doc('presence/'+UID).set({});const list=await presList();if(list)PLN=list.length}catch(e){}}
 async function showPlayers(){const box=$('pll');$('plm').classList.add('show');box.innerHTML='';
- const list=await presList();if(!list){box.textContent='CẦN KẾT NỐI ĐỂ XEM';return}
+ const list=await presList();if(!list){box.textContent='CHƯA KẾT NỐI';return}
  if(!list.length){box.textContent='CHƯA CÓ AI ONLINE';return}
  list.sort((a,b)=>a.room-b.room).forEach(x=>{const el=document.createElement('div');el.className='ap-item';
   const t=document.createElement('span');t.textContent='SERVER '+x.room+'  ·  '+x.name+'  ·  ID '+x.uid;el.append(t);box.append(el)})}
@@ -618,9 +613,10 @@ function startIntro(){
  if(MYNAME()){if(NEW)showFree();return}
  $('nm').classList.add('show');modal=1;
  $('nmb').onclick=()=>{const n=$('nmi').value.trim();if(!n){msg('NHẬP TÊN');return}
-  localStorage.setItem('pdwname',n.toUpperCase());$('nm').classList.remove('show');modal=0;refreshAdmins();if(NEW)showFree()}}
+  localStorage.setItem('pdwname3',n.toUpperCase());$('nm').classList.remove('show');modal=0;refreshAdmins();if(NEW)showFree()}}
+async function claimGifts(){}
 /* người mới: quay miễn phí 1 lần, chắc chắn ra RARE hoặc EPIC */
-const NEW=!localStorage.getItem('pdw2');
+const NEW=!localStorage.getItem('pdw4');
 function freeRoll(){const pool=HD.filter(d=>d.r=='R'||d.r=='SR');const d=pool[Math.floor(Math.random()*pool.length)];own[d.k]=(own[d.k]||0)+1;if(!team.length)team=[d.k];return d}
 function showFree(){$('fs').classList.add('show');modal=1;let rolled=false;
  $('fsb').onclick=()=>{if(rolled)return;rolled=true;const d=freeRoll();$('fsr').textContent='NHẬN ĐƯỢC: '+RN[d.r]+' · '+d.n;$('fsb').textContent='VÀO GAME';
@@ -632,10 +628,10 @@ function fmt(v){v=Math.floor(+v||0);if(v<1000)return String(v);const U=['K','M',
 /* ---- ADMIN PANEL + CODE + QUÀ TẶNG + BIOME ---- */
 let ADM=0,DB=null,UID=null,BIO={luck:1,dmg:1,spd:1},CLAUDE_OWNER=false,ADMINS=new Set();
 const OWNER_NAME='HOANGANH53';
-const isOwnerPerm=()=>CLAUDE_OWNER||MYNAME()==OWNER_NAME;
-const isAdmin=()=>isOwnerPerm()||ADMINS.has(MYNAME());
+const isOwnerPerm=()=>ADMIN_OK&&ADMIN_EMAIL===OWNER_EMAIL;
+const isAdmin=()=>ADMIN_OK;
 const R2=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const MYNAME=()=>(localStorage.getItem('pdwname')||'').trim().toUpperCase();
+const MYNAME=()=>(localStorage.getItem('pdwname3')||'').trim().toUpperCase();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const RW={ruby:'RUBY ♥',gem:'GEM ◆',coin:'COIN ●'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -645,7 +641,7 @@ function applyReward(r,force){if(r.ruby&&force)ruby+=+r.ruby;if(r.gem)gem+=+r.ge
 function rewardText(r){const o=[];if(r.ruby)o.push('+'+fmt(r.ruby)+' RUBY');if(r.gem)o.push('+'+fmt(r.gem)+' GEM');if(r.coin)o.push('+'+fmt(r.coin)+' COIN');if(r.hero){const d=HD.find(x=>x.k==r.hero);o.push('HERO '+(d?d.n:r.hero))}return o.join(' ')||'—'}
 async function sendGift(to,reward){if(!DB){msg('DB CHƯA SẴN SÀNG');return false}const id=uid();await DB.doc('gifts/'+id).set({...reward,to,id,t:Date.now()});return true}
 
-function apTab(t){document.querySelectorAll('#ap .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const c=$('apc');c.innerHTML='';({hero:tHero,cur:tCur,code:tCode,biome:tBiome,adm:tAdm})[t](c)}
+function apTab(t){if(!ADMIN_OK){adminLogin();return}if(t=='logout'){doLogout();return}document.querySelectorAll('#ap .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const c=$('apc');c.innerHTML='';({hero:tHero,cur:tCur,code:tCode,biome:tBiome,adm:tAdm,plr:tPlayers})[t](c)}
 function tHero(c){
  c.innerHTML='<div class="ap-row"><select id="axh">'+heroOpts('▼ CHỌN NHÂN VẬT')+'</select><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axh').value,to=$('axto').value.trim().toUpperCase();if(!k){msg('CHỌN NHÂN VẬT');return}
@@ -721,23 +717,18 @@ async function loadAdmList(){const box=$('axal');if(!box)return;if(!DB){box.text
   if(isOwnerPerm()){const del=document.createElement('button');del.textContent='XOÁ';del.onclick=async()=>{await DB.doc('admins/'+x.name).delete();await refreshAdmins();loadAdmList()};el.append(del)}
   box.append(el)});
  if(!list.length)box.textContent='CHƯA CÓ ADMIN PHỤ'}
-async function refreshAdmins(){
- if(DB){try{const snap=await DB.collection('admins').get();ADMINS=new Set((snap.docs||[]).map(d=>d.data()).filter(Boolean).map(x=>x.name))}catch(e){}}
- $('adb').hidden=!isAdmin()}
+async function refreshAdmins(){$('adb').hidden=false;if(!SBC){ADMIN_OK=false;return}
+ try{const {data}=await SBC.rpc('is_admin');ADMIN_OK=!!data;const {data:u}=await SBC.auth.getUser();ADMIN_EMAIL=((u&&u.user&&u.user.email)||'').toLowerCase()}catch(e){ADMIN_OK=false}}
 function applyBiome(s){MAN=s&&s.exists&&s.data?s.data():null;refreshBiome()}
 
 function openRedeem(){$('rdm').textContent=DB?'':'CẦN KẾT NỐI ĐỂ NHẬN CODE';$('rd').classList.add('show')}
 $('rdx').onclick=()=>$('rd').classList.remove('show');
-$('rdb').onclick=async()=>{if(!DB||!UID){$('rdm').textContent='CHƯA KẾT NỐI';return}
- const id=$('rdc').value.trim().toUpperCase();if(!id)return;
- const s=await DB.doc('codes/'+id).get();
- if(!s.exists){$('rdm').textContent='CODE SAI';return}
- const x=s.data();
- if(x.exp&&Date.now()>x.exp){$('rdm').textContent='CODE ĐÃ HẾT HẠN';return}
- const used=await DB.doc('data/users/'+UID+'/r_'+id).get();
- if(used.exists){$('rdm').textContent='BẠN ĐÃ NHẬN CODE NÀY';return}
- applyReward(x);await DB.doc('data/users/'+UID+'/r_'+id).set({t:Date.now()});
- $('rdm').textContent='NHẬN: '+rewardText(x)};
+$('rdb').onclick=async()=>{if(!SBC){$('rdm').textContent='CHƯA KẾT NỐI';return}
+ const id=$('rdc').value.trim();if(!id)return;
+ const {data,error}=await SBC.rpc('redeem_code',{p_code:id});
+ if(error){$('rdm').textContent=error.message;return}
+ const r={gem:+data.gem,coin:+data.coin,hero:data.hero};
+ applyReward(r);$('rdm').textContent='NHẬN: '+rewardText(r)};
 
 
 function initAdmin(){
@@ -747,19 +738,93 @@ function initAdmin(){
 
 {const cb=document.createElement('button');cb.style.setProperty('--c','#2f7ea0');cb.innerHTML='<i>♦</i>CODE';cb.onclick=openRedeem;$('menu').appendChild(cb)}
 
-const FB_CONFIG={apiKey:"AIzaSyAqvn4lnGXT1_l1wugRC1qIqp7rZI29pLw",authDomain:"game-pixel-anime.firebaseapp.com",projectId:"game-pixel-anime",storageBucket:"game-pixel-anime.firebasestorage.app",messagingSenderId:"652916533904",appId:"1:652916533904:web:7d6cb495be62ede9524615"};
-function fsDB(){try{if(typeof firebase==='undefined')return null;if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);const f=firebase.firestore();return {collection:p=>f.collection(p),doc:p=>f.doc(p)}}catch(e){return null}}
+const SB_URL='https://uyummyvevvzsttjarxaq.supabase.co',SB_KEY='sb_publishable_ZV6Ds_J7K7Tr5AfAMjjKbg_NBG_9JPs';
+const SBC=(typeof supabase!=='undefined')?supabase.createClient(SB_URL,SB_KEY):null;
+let ADMIN_OK=false,ADMIN_EMAIL='',SYNC_T=null;
+const OWNER_EMAIL='lephamhoanganh05@gmail.com';
+/* adapter: các chỗ cũ gọi DB.collection/doc được chuyển sang hàm của Supabase */
+function sbDB(){return {
+ collection(p){return {async get(){
+   if(p==='presence'){const {data}=await SBC.from('presence').select('user_id,name,room,last_seen');
+     return {docs:(data||[]).map(r=>({id:r.user_id,data:()=>({uid:r.user_id,name:r.name,room:r.room,t:Date.parse(r.last_seen)})}))}}
+   if(p==='codes'){const {data}=await SBC.rpc('admin_list_codes');
+     return {docs:(data||[]).map(r=>({id:r.code,data:()=>({code:r.code,gem:+r.gem,coin:+r.coin,ruby:0,hero:r.hero,exp:r.expires_at?Date.parse(r.expires_at):0})}))}}
+   if(p==='admins'){const {data}=await SBC.rpc('admin_list_admins');
+     return {docs:(data||[]).map(r=>({id:r.email,data:()=>({name:String(r.email).toUpperCase()})}))}}
+   return {docs:[]}}}},
+ doc(path){const i=path.indexOf('/');const col=path.slice(0,i),id=path.slice(i+1);
+   return {
+    async get(){return {exists:false,data:()=>null}},
+    async set(o){o=o||{};
+      if(col==='presence'){await SBC.rpc('presence_beat',{p_name:MYNAME()||'NGƯỜI CHƠI'});return}
+      if(col==='codes'){const hrs=o.exp?Math.max(0,(o.exp-Date.now())/36e5):0;
+        const {error}=await SBC.rpc('admin_create_code',{p_code:id,p_gem:o.gem||0,p_coin:o.coin||0,p_hero:o.hero||null,p_hours:hrs});if(error)throw error;return}
+      if(col==='admins'){const {error}=await SBC.rpc('admin_add_admin',{p_email:id.toLowerCase()});if(error)throw error;return}
+    },
+    async delete(){if(col==='codes')await SBC.rpc('admin_delete_code',{p_code:id});
+      if(col==='admins')await SBC.rpc('admin_remove_admin',{p_email:id.toLowerCase()})},
+    onSnapshot(cb){cb({exists:false,data:()=>null})}
+   }}
+}}
+/* đồng bộ tiến trình: server kiểm tra, nếu từ chối thì tải lại dữ liệu từ server */
+function syncState(o){if(!SBC)return;clearTimeout(SYNC_T);SYNC_T=setTimeout(async()=>{try{
+  const {error}=await SBC.rpc('save_state',{p_state:o});
+  if(error){if(/bất thường|không hợp lệ|khoá/.test(error.message)){msg('SERVER TỪ CHỐI: '+error.message);await restoreFromServer(true)}}
+  else localStorage.setItem('pdwsynced4','1');
+ }catch(e){}},3000)}
+async function restoreFromServer(force){
+ const {data}=await SBC.from('players').select('state,banned').maybeSingle();
+ if(data&&data.banned){banScreen();return}
+ const st=(data&&data.state)||{};const empty=!Object.keys(st).length;const local=localStorage.getItem('pdw4');
+ if(empty){
+   if(!localStorage.getItem('pdwsynced4')){
+     if(local){const {error}=await SBC.rpc('save_state',{p_state:JSON.parse(local)});if(!error)localStorage.setItem('pdwsynced4','1')}
+     return}
+   localStorage.removeItem('pdw4');localStorage.removeItem('pdwbest4');localStorage.removeItem('pdwsynced4');location.reload();return}
+ if(force||!local){localStorage.setItem('pdw4',JSON.stringify(st));localStorage.setItem('pdwsynced4','1');location.reload()}
+}
+function banScreen(){modal=1;msg('TÀI KHOẢN ĐÃ BỊ KHOÁ');setInterval(()=>msg('TÀI KHOẢN ĐÃ BỊ KHOÁ'),4000)}
+function adminLogin(){const c=$('apc');
+ c.innerHTML='<div class="ap-row"><input id="axle" placeholder="EMAIL ADMIN"><input id="axlp" type="password" placeholder="MẬT KHẨU"><button id="axlb">ĐĂNG NHẬP</button></div><div class="ap-lbl">Chỉ tài khoản admin mới dùng được các chức năng này.</div>';
+ $('axlb').onclick=async()=>{const {error}=await SBC.auth.signInWithPassword({email:$('axle').value.trim(),password:$('axlp').value});
+   if(error){msg('ĐĂNG NHẬP SAI');return}
+   await refreshAdmins();
+   if(ADMIN_OK){msg('ĐÃ ĐĂNG NHẬP ADMIN');apTab('hero')}
+   else{msg('KHÔNG PHẢI TÀI KHOẢN ADMIN');await SBC.auth.signOut();await SBC.auth.signInAnonymously();await refreshAdmins()}}}
+async function doLogout(){await SBC.auth.signOut();await SBC.auth.signInAnonymously();await refreshAdmins();$('ap').classList.remove('show')}
+async function tPlayers(c){c.innerHTML='<div class="apc" id="axpl"></div><div class="apc" id="axpd"></div>';
+ const {data,error}=await SBC.rpc('admin_list_players');const box=$('axpl');
+ if(error){box.textContent='LỖI: '+error.message;return}
+ box.innerHTML='';
+ (data||[]).forEach(p=>{const el=document.createElement('div');el.className='ap-item';const t=document.createElement('span');
+   t.textContent=p.name+(p.banned?' · BỊ KHOÁ':'')+' · ID '+String(p.user_id).slice(0,8);
+   const v=document.createElement('button');v.textContent='XEM';v.onclick=()=>showDetail(p);
+   const b=document.createElement('button');b.textContent=p.banned?'MỞ KHOÁ':'BAN';
+   b.onclick=async()=>{const r=await SBC.rpc('admin_set_ban',{p_user:p.user_id,p_banned:!p.banned,p_reason:'admin'});if(r.error)msg(r.error.message);tPlayers(c)};
+   const rs=document.createElement('button');rs.textContent='RESET';
+   rs.onclick=async()=>{const r=await SBC.rpc('admin_reset_player',{p_user:p.user_id});if(r.error)msg(r.error.message);tPlayers(c)};
+   el.append(t,v,b,rs);box.append(el)});
+ if(!(data||[]).length)box.textContent='CHƯA CÓ NGƯỜI CHƠI'}
+function showDetail(p){const st=p.state||{};const d=$('axpd');d.innerHTML='';
+ const t=document.createElement('div');t.className='ap-lbl';
+ t.textContent=p.name+' · GEM '+fmt(st.gem||0)+' · COIN '+fmt(st.coins||0)+' · RUBY '+fmt(st.ruby||0)+' · HERO '+Object.keys(st.own||{}).length+' · ID '+p.user_id;
+ const s=document.createElement('button');s.textContent='DỪNG XEM';s.onclick=()=>{d.innerHTML=''};
+ d.append(t,s)}
 setInterval(refreshBiome,1000);refreshBiome();
 (async()=>{
- try{DB=await claude.use('db')}catch(e){DB=null}
- if(!DB)DB=fsDB();
- try{const u=await claude.use('user');if(u){try{UID=await u.id()}catch(e){}CLAUDE_OWNER=await u.isOwner()}}catch(e){}
- if(!UID){UID=localStorage.getItem('pdwuid')||(()=>{const v=uid();localStorage.setItem('pdwuid',v);return v})()}
- 
- if(DB){try{DB.doc('biome/active').onSnapshot(applyBiome)}catch(e){}}
- initAdmin();refreshAdmins();setInterval(refreshAdmins,30000);
- if(DB&&UID){presBeat();setInterval(presBeat,30000)}
+ initAdmin();
+ try{
+   if(!SBC)return;
+   const {data:se}=await SBC.auth.getSession();
+   if(!se.session)await SBC.auth.signInAnonymously();
+   const {data:us}=await SBC.auth.getUser();
+   UID=us.user.id;DB=sbDB();
+   await refreshAdmins();
+   if(!ADMIN_OK)await restoreFromServer(false);
+   presBeat();setInterval(presBeat,30000);setInterval(refreshAdmins,60000);
+ }catch(e){msg('KHÔNG KẾT NỐI ĐƯỢC SERVER')}
 })();
+
 
 
 </script></body></html>
