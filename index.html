@@ -157,7 +157,9 @@ body{position:relative}
 .hs{font-size:.5cqw}.hd2{font-size:.48cqw}.he div{font-size:.5cqw}.hf button{font-size:.62cqw}
 #cards{left:50%;transform:translateX(-50%) scale(.8);transform-origin:center bottom}
 @keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
-</style></head><body>
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body>
 <div id="rot">Xoay ngang điện thoại để chơi</div>
 <div id="g"><canvas id="c"></canvas>
 <div id="top" class="a"><div class="pn" id="lvp"><span class="lvl"><small>LV</small><b id="lv">1</b></span><span class="lvx"><i class="bar"><u id="xb"></u></i><small id="xt"></small></span></div>
@@ -171,7 +173,7 @@ body{position:relative}
 <button id="sum" class="a"><i class="ic i-orb"></i>SUMMON</button>
 <div id="bbn" class="a"></div>
 <div id="ap" class="a"><div class="gbox pn" style="width:62cqw;height:76cqh"><div class="gh"><span>ADMIN</span><button id="apx">X</button></div><div class="tabs"><button data-t="hero">HERO</button><button data-t="cur">TIỀN</button><button data-t="code">CODE</button><button data-t="biome">BIOME</button><button data-t="adm">ADMIN</button></div><div id="apc" class="apc"></div></div></div>
-<div id="rd" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>CODE &amp; QUÀ</span><button id="rdx">X</button></div><div class="ap-row"><input id="rdc" placeholder="NHẬP CODE" maxlength="20"><button id="rdb">NHẬN CODE</button></div><div class="ap-row"><input id="rdn" placeholder="TÊN NGƯỜI CHƠI" maxlength="20"><button id="rdg">NHẬN QUÀ TẶNG</button></div><div id="rdm" class="gi"></div></div></div>
+<div id="rd" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>CODE</span><button id="rdx">X</button></div><div class="ap-row"><input id="rdc" placeholder="NHẬP CODE" maxlength="20"><button id="rdb">NHẬN CODE</button></div><div id="rdm" class="gi"></div></div></div>
 <div id="fs" class="a"><div class="gbox pn" style="width:50cqw;height:auto;text-align:center"><div class="gh"><span>CHÀO MỪNG!</span></div><div class="gi">QUAY MIỄN PHÍ 1 LẦN · CHẮC CHẮN RARE HOẶC EPIC</div><div id="fsr" class="gi"></div><div class="gbt"><button id="fsb">QUAY</button></div></div></div>
 <div id="plm" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>NGƯỜI CHƠI ONLINE</span><button id="plx">X</button></div><div id="pll" class="apc"></div></div></div>
 <div id="nm" class="a"><div class="gbox pn" style="width:50cqw;height:auto;text-align:center"><div class="gh"><span>TẠO TÊN NHÂN VẬT</span></div><div class="ap-row" style="justify-content:center"><input id="nmi" placeholder="TÊN NHÂN VẬT" maxlength="12"><button id="nmb">XÁC NHẬN</button></div></div></div>
@@ -724,7 +726,7 @@ async function refreshAdmins(){
  $('adb').hidden=!isAdmin()}
 function applyBiome(s){MAN=s&&s.exists&&s.data?s.data():null;refreshBiome()}
 
-function openRedeem(){$('rdn').value=localStorage.getItem('pdwname')||'';$('rdm').textContent=DB?'':'CẦN KẾT NỐI ĐỂ NHẬN CODE';$('rd').classList.add('show')}
+function openRedeem(){$('rdm').textContent=DB?'':'CẦN KẾT NỐI ĐỂ NHẬN CODE';$('rd').classList.add('show')}
 $('rdx').onclick=()=>$('rd').classList.remove('show');
 $('rdb').onclick=async()=>{if(!DB||!UID){$('rdm').textContent='CHƯA KẾT NỐI';return}
  const id=$('rdc').value.trim().toUpperCase();if(!id)return;
@@ -736,13 +738,7 @@ $('rdb').onclick=async()=>{if(!DB||!UID){$('rdm').textContent='CHƯA KẾT NỐI
  if(used.exists){$('rdm').textContent='BẠN ĐÃ NHẬN CODE NÀY';return}
  applyReward(x);await DB.doc('data/users/'+UID+'/r_'+id).set({t:Date.now()});
  $('rdm').textContent='NHẬN: '+rewardText(x)};
-$('rdg').onclick=async()=>{if(!DB||!UID){$('rdm').textContent='CHƯA KẾT NỐI';return}
- const name=$('rdn').value.trim().toUpperCase();if(!name){$('rdm').textContent='NHẬP TÊN';return}
- localStorage.setItem('pdwname',name);
- const snap=await DB.collection('gifts').get();const mine=(snap.docs||[]).map(d=>d.data()).filter(g=>g&&g.to==name);
- const got=[];
- for(const g of mine){const used=await DB.doc('data/users/'+UID+'/g_'+g.id).get();if(used.exists)continue;applyReward(g);await DB.doc('data/users/'+UID+'/g_'+g.id).set({t:Date.now()});got.push(rewardText(g))}
- $('rdm').textContent=got.length?'NHẬN '+got.length+' QUÀ: '+got.join(' | '):'KHÔNG CÓ QUÀ CHO TÊN NÀY'};
+
 
 function initAdmin(){
  $('adb').onclick=()=>{$('ap').classList.add('show');apTab('hero')};
@@ -751,10 +747,14 @@ function initAdmin(){
 
 {const cb=document.createElement('button');cb.style.setProperty('--c','#2f7ea0');cb.innerHTML='<i>♦</i>CODE';cb.onclick=openRedeem;$('menu').appendChild(cb)}
 
+const FB_CONFIG={apiKey:"AIzaSyAqvn4lnGXT1_l1wugRC1qIqp7rZI29pLw",authDomain:"game-pixel-anime.firebaseapp.com",projectId:"game-pixel-anime",storageBucket:"game-pixel-anime.firebasestorage.app",messagingSenderId:"652916533904",appId:"1:652916533904:web:7d6cb495be62ede9524615"};
+function fsDB(){try{if(typeof firebase==='undefined')return null;if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);const f=firebase.firestore();return {collection:p=>f.collection(p),doc:p=>f.doc(p)}}catch(e){return null}}
 setInterval(refreshBiome,1000);refreshBiome();
 (async()=>{
  try{DB=await claude.use('db')}catch(e){DB=null}
+ if(!DB)DB=fsDB();
  try{const u=await claude.use('user');if(u){try{UID=await u.id()}catch(e){}CLAUDE_OWNER=await u.isOwner()}}catch(e){}
+ if(!UID){UID=localStorage.getItem('pdwuid')||(()=>{const v=uid();localStorage.setItem('pdwuid',v);return v})()}
  
  if(DB){try{DB.doc('biome/active').onSnapshot(applyBiome)}catch(e){}}
  initAdmin();refreshAdmins();setInterval(refreshAdmins,30000);
