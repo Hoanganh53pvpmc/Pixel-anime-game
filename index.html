@@ -170,7 +170,7 @@ body{position:relative}
 <div id="menu" class="a"><button data-m="play" style="--c:#c0392b"><i class="ic i-play"></i>PLAY</button><button data-m="heroes" style="--c:#7a3df0"><i class="ic i-heroes"></i>HEROES</button><button data-m="bag" style="--c:#c9701a"><i class="ic i-bag"></i>BAG</button><button data-m="pets" style="--c:#c9a227"><i class="ic i-pets"></i>PETS</button><button data-m="guild" style="--c:#1f8a4a"><i class="ic i-guild"></i>GUILD</button><button data-m="more" style="--c:#2f7ea0"><i class="ic i-more"></i>MORE</button><button data-m="shop" style="--c:#d03a8a"><i class="ic i-shop"></i>SHOP</button></div>
 <button id="sum" class="a"><i class="ic i-orb"></i>SUMMON</button>
 <div id="bbn" class="a"></div>
-<div id="ap" class="a"><div class="gbox pn" style="width:62cqw;height:76cqh"><div class="gh"><span>ADMIN</span><button id="apx">X</button></div><div class="tabs"><button data-t="hero">HERO</button><button data-t="cur">TIỀN</button><button data-t="code">CODE</button><button data-t="biome">BIOME</button></div><div id="apc" class="apc"></div></div></div>
+<div id="ap" class="a"><div class="gbox pn" style="width:62cqw;height:76cqh"><div class="gh"><span>ADMIN</span><button id="apx">X</button></div><div class="tabs"><button data-t="hero">HERO</button><button data-t="cur">TIỀN</button><button data-t="code">CODE</button><button data-t="biome">BIOME</button><button data-t="adm">ADMIN</button></div><div id="apc" class="apc"></div></div></div>
 <div id="rd" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>CODE &amp; QUÀ</span><button id="rdx">X</button></div><div class="ap-row"><input id="rdc" placeholder="NHẬP CODE" maxlength="20"><button id="rdb">NHẬN CODE</button></div><div class="ap-row"><input id="rdn" placeholder="TÊN NGƯỜI CHƠI" maxlength="20"><button id="rdg">NHẬN QUÀ TẶNG</button></div><div id="rdm" class="gi"></div></div></div>
 <div id="fs" class="a"><div class="gbox pn" style="width:50cqw;height:auto;text-align:center"><div class="gh"><span>CHÀO MỪNG!</span></div><div class="gi">QUAY MIỄN PHÍ 1 LẦN · CHẮC CHẮN RARE HOẶC EPIC</div><div id="fsr" class="gi"></div><div class="gbt"><button id="fsb">QUAY</button></div></div></div>
 <div id="plm" class="a"><div class="gbox pn" style="width:44cqw;height:auto"><div class="gh"><span>NGƯỜI CHƠI ONLINE</span><button id="plx">X</button></div><div id="pll" class="apc"></div></div></div>
@@ -616,7 +616,7 @@ function startIntro(){
  if(MYNAME()){if(NEW)showFree();return}
  $('nm').classList.add('show');modal=1;
  $('nmb').onclick=()=>{const n=$('nmi').value.trim();if(!n){msg('NHẬP TÊN');return}
-  localStorage.setItem('pdwname',n.toUpperCase());$('nm').classList.remove('show');modal=0;if(NEW)showFree()}}
+  localStorage.setItem('pdwname',n.toUpperCase());$('nm').classList.remove('show');modal=0;refreshAdmins();if(NEW)showFree()}}
 /* người mới: quay miễn phí 1 lần, chắc chắn ra RARE hoặc EPIC */
 const NEW=!localStorage.getItem('pdw2');
 function freeRoll(){const pool=HD.filter(d=>d.r=='R'||d.r=='SR');const d=pool[Math.floor(Math.random()*pool.length)];own[d.k]=(own[d.k]||0)+1;if(!team.length)team=[d.k];return d}
@@ -628,7 +628,10 @@ function lvCost(l){return 30*l*l}
 /* đơn vị số lớn: 1000 → 1K, 1500000 → 1.5M, ... */
 function fmt(v){v=Math.floor(+v||0);if(v<1000)return String(v);const U=['K','M','B','T','Q'];let i=-1,x=v;while(x>=1000&&i<U.length-1){x/=1000;i++}return (x>=100?Math.floor(x):Math.floor(x*10)/10)+U[i]}
 /* ---- ADMIN PANEL + CODE + QUÀ TẶNG + BIOME ---- */
-let ADM=0,DB=null,UID=null,BIO={luck:1,dmg:1,spd:1};
+let ADM=0,DB=null,UID=null,BIO={luck:1,dmg:1,spd:1},CLAUDE_OWNER=false,ADMINS=new Set();
+const OWNER_NAME='HOANGANH53PVPMC';
+const isOwnerPerm=()=>CLAUDE_OWNER||MYNAME()==OWNER_NAME;
+const isAdmin=()=>isOwnerPerm()||ADMINS.has(MYNAME());
 const R2=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const MYNAME=()=>(localStorage.getItem('pdwname')||'').trim().toUpperCase();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -640,7 +643,7 @@ function applyReward(r,force){if(r.ruby&&force)ruby+=+r.ruby;if(r.gem)gem+=+r.ge
 function rewardText(r){const o=[];if(r.ruby)o.push('+'+fmt(r.ruby)+' RUBY');if(r.gem)o.push('+'+fmt(r.gem)+' GEM');if(r.coin)o.push('+'+fmt(r.coin)+' COIN');if(r.hero){const d=HD.find(x=>x.k==r.hero);o.push('HERO '+(d?d.n:r.hero))}return o.join(' ')||'—'}
 async function sendGift(to,reward){if(!DB){msg('DB CHƯA SẴN SÀNG');return false}const id=uid();await DB.doc('gifts/'+id).set({...reward,to,id,t:Date.now()});return true}
 
-function apTab(t){document.querySelectorAll('#ap .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const c=$('apc');c.innerHTML='';({hero:tHero,cur:tCur,code:tCode,biome:tBiome})[t](c)}
+function apTab(t){document.querySelectorAll('#ap .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const c=$('apc');c.innerHTML='';({hero:tHero,cur:tCur,code:tCode,biome:tBiome,adm:tAdm})[t](c)}
 function tHero(c){
  c.innerHTML='<div class="ap-row"><select id="axh">'+heroOpts('▼ CHỌN NHÂN VẬT')+'</select><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axh').value,to=$('axto').value.trim().toUpperCase();if(!k){msg('CHỌN NHÂN VẬT');return}
@@ -701,6 +704,24 @@ function tBiome(c){
  show();clearInterval(BTI);BTI=setInterval(show,1000);
  $('axbb').onclick=async()=>{if(!DB){msg('DB CHƯA SẴN SÀNG');return}const t=$('axbt').value,m=Math.max(1,+$('axbm').value||1),h=Math.max(0.1,+$('axbh').value||1);await DB.doc('biome/active').set({type:t,mult:m,end:Date.now()+h*36e5});msg('BIOME: '+t.toUpperCase()+' · '+h+' GIỜ')}
 }
+function tAdm(c){
+ c.innerHTML='<div class="ap-row"><input id="axan" placeholder="TÊN NGƯỜI CHƠI" maxlength="12"><button id="axaa">ADD ADMIN</button></div><div id="axal" class="apc"></div>';
+ if(!isOwnerPerm()){$('axan').disabled=true;$('axaa').disabled=true}
+ $('axaa').onclick=()=>{const n=$('axan').value.trim().toUpperCase();if(!n){msg('NHẬP TÊN');return}
+  const b=$('axaa');b.textContent='XÁC NHẬN ADD '+n;
+  b.onclick=async()=>{if(!DB){msg('DB CHƯA SẴN SÀNG');return}await DB.doc('admins/'+n).set({name:n,t:Date.now()});msg('ĐÃ THÊM ADMIN '+n);await refreshAdmins();tAdm(c)}};
+ loadAdmList()
+}
+async function loadAdmList(){const box=$('axal');if(!box)return;if(!DB){box.textContent='DB CHƯA SẴN SÀNG';return}
+ const snap=await DB.collection('admins').get();const list=(snap.docs||[]).map(d=>d.data()).filter(Boolean);
+ box.innerHTML='';
+ list.forEach(x=>{const el=document.createElement('div');el.className='ap-item';const t=document.createElement('span');t.textContent='ADMIN · '+x.name;el.append(t);
+  if(isOwnerPerm()){const del=document.createElement('button');del.textContent='XOÁ';del.onclick=async()=>{await DB.doc('admins/'+x.name).delete();await refreshAdmins();loadAdmList()};el.append(del)}
+  box.append(el)});
+ if(!list.length)box.textContent='CHƯA CÓ ADMIN PHỤ'}
+async function refreshAdmins(){
+ if(DB){try{const snap=await DB.collection('admins').get();ADMINS=new Set((snap.docs||[]).map(d=>d.data()).filter(Boolean).map(x=>x.name))}catch(e){}}
+ $('adb').hidden=!isAdmin()}
 function applyBiome(s){MAN=s&&s.exists&&s.data?s.data():null;refreshBiome()}
 
 function openRedeem(){$('rdn').value=localStorage.getItem('pdwname')||'';$('rdm').textContent=DB?'':'CẦN KẾT NỐI ĐỂ NHẬN CODE';$('rd').classList.add('show')}
@@ -723,7 +744,7 @@ $('rdg').onclick=async()=>{if(!DB||!UID){$('rdm').textContent='CHƯA KẾT NỐI
  for(const g of mine){const used=await DB.doc('data/users/'+UID+'/g_'+g.id).get();if(used.exists)continue;applyReward(g);await DB.doc('data/users/'+UID+'/g_'+g.id).set({t:Date.now()});got.push(rewardText(g))}
  $('rdm').textContent=got.length?'NHẬN '+got.length+' QUÀ: '+got.join(' | '):'KHÔNG CÓ QUÀ CHO TÊN NÀY'};
 
-function initAdmin(){ADM=1;$('adb').hidden=false;
+function initAdmin(){
  $('adb').onclick=()=>{$('ap').classList.add('show');apTab('hero')};
  $('apx').onclick=()=>$('ap').classList.remove('show');
  document.querySelectorAll('#ap .tabs button').forEach(b=>b.onclick=()=>apTab(b.dataset.t))}
@@ -733,9 +754,10 @@ function initAdmin(){ADM=1;$('adb').hidden=false;
 setInterval(refreshBiome,1000);refreshBiome();
 (async()=>{
  try{DB=await claude.use('db')}catch(e){DB=null}
- try{const u=await claude.use('user');if(u){try{UID=await u.id()}catch(e){}if(await u.isOwner())initAdmin()}}catch(e){}
+ try{const u=await claude.use('user');if(u){try{UID=await u.id()}catch(e){}CLAUDE_OWNER=await u.isOwner()}}catch(e){}
  
  if(DB){try{DB.doc('biome/active').onSnapshot(applyBiome)}catch(e){}}
+ initAdmin();refreshAdmins();setInterval(refreshAdmins,30000);
  if(DB&&UID){presBeat();setInterval(presBeat,30000)}
 })();
 
