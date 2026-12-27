@@ -629,7 +629,7 @@ function lvCost(l){return 30*l*l}
 function fmt(v){v=Math.floor(+v||0);if(v<1000)return String(v);const U=['K','M','B','T','Q'];let i=-1,x=v;while(x>=1000&&i<U.length-1){x/=1000;i++}return (x>=100?Math.floor(x):Math.floor(x*10)/10)+U[i]}
 /* ---- ADMIN PANEL + CODE + QUÀ TẶNG + BIOME ---- */
 let ADM=0,DB=null,UID=null,BIO={luck:1,dmg:1,spd:1},CLAUDE_OWNER=false,ADMINS=new Set();
-const OWNER_NAME='HOANGANH53PVPMC';
+const OWNER_NAME='HOANGANH53';
 const isOwnerPerm=()=>CLAUDE_OWNER||MYNAME()==OWNER_NAME;
 const isAdmin=()=>isOwnerPerm()||ADMINS.has(MYNAME());
 const R2=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
