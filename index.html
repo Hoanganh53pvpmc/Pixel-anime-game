@@ -602,7 +602,7 @@ const ULR={R:1,SR:1.5,SSR:2,MYT:2.5,SEC:2};
 $('rbp').onclick=()=>msg('NẠP RUBY SẮP RA MẮT');
 /* ---- DANH SÁCH NGƯỜI CHƠI ONLINE (server) ---- */
 async function presList(){if(!DB)return null;const snap=await DB.collection('presence').get();return (snap.docs||[]).map(d=>d.data()).filter(Boolean)}
-async function presBeat(){try{if(!DB||!UID)return;await DB.doc('presence/'+UID).set({});const list=await presList();if(list)PLN=list.length}catch(e){}}
+async function presBeat(){try{if(!DB||!UID)return;await DB.doc('presence/'+UID).set({});const list=await presList();if(list)PLN=list.length}catch(e){msg('LỖI ONLINE: '+(e.message||e.code||'không rõ'))}}
 async function showPlayers(){const box=$('pll');$('plm').classList.add('show');box.innerHTML='';
  const list=await presList();if(!list){box.textContent='CHƯA KẾT NỐI';return}
  if(!list.length){box.textContent='CHƯA CÓ AI ONLINE';return}
@@ -745,7 +745,7 @@ const OWNER_EMAIL='lephamhoanganh05@gmail.com';
 /* adapter: các chỗ cũ gọi DB.collection/doc được chuyển sang hàm của Supabase */
 function sbDB(){return {
  collection(p){return {async get(){
-   if(p==='presence'){const {data}=await SBC.from('presence').select('user_id,name,room,last_seen');
+   if(p==='presence'){const {data,error}=await SBC.from('presence').select('user_id,name,room,last_seen');if(error)throw error;
      return {docs:(data||[]).map(r=>({id:r.user_id,data:()=>({uid:r.user_id,name:r.name,room:r.room,t:Date.parse(r.last_seen)})}))}}
    if(p==='codes'){const {data}=await SBC.rpc('admin_list_codes');
      return {docs:(data||[]).map(r=>({id:r.code,data:()=>({code:r.code,gem:+r.gem,coin:+r.coin,ruby:0,hero:r.hero,exp:r.expires_at?Date.parse(r.expires_at):0})}))}}
@@ -756,7 +756,7 @@ function sbDB(){return {
    return {
     async get(){return {exists:false,data:()=>null}},
     async set(o){o=o||{};
-      if(col==='presence'){await SBC.rpc('presence_beat',{p_name:MYNAME()||'NGƯỜI CHƠI'});return}
+      if(col==='presence'){const {error}=await SBC.rpc('presence_beat',{p_name:MYNAME()||'NGƯỜI CHƠI'});if(error)throw error;return}
       if(col==='codes'){const hrs=o.exp?Math.max(0,(o.exp-Date.now())/36e5):0;
         const {error}=await SBC.rpc('admin_create_code',{p_code:id,p_gem:o.gem||0,p_coin:o.coin||0,p_hero:o.hero||null,p_hours:hrs});if(error)throw error;return}
       if(col==='admins'){const {error}=await SBC.rpc('admin_add_admin',{p_email:id.toLowerCase()});if(error)throw error;return}
@@ -789,7 +789,7 @@ function adminLogin(){const c=$('apc');
  $('axlb').onclick=async()=>{const {error}=await SBC.auth.signInWithPassword({email:$('axle').value.trim(),password:$('axlp').value});
    if(error){msg('ĐĂNG NHẬP SAI');return}
    await refreshAdmins();
-   if(ADMIN_OK){msg('ĐÃ ĐĂNG NHẬP ADMIN');apTab('hero')}
+   if(ADMIN_OK){msg('ĐÃ ĐĂNG NHẬP ADMIN');apTab('hero');presBeat()}
    else{msg('KHÔNG PHẢI TÀI KHOẢN ADMIN');await SBC.auth.signOut();await SBC.auth.signInAnonymously();await refreshAdmins()}}}
 async function doLogout(){await SBC.auth.signOut();await SBC.auth.signInAnonymously();await refreshAdmins();$('ap').classList.remove('show')}
 async function tPlayers(c){c.innerHTML='<div class="apc" id="axpl"></div><div class="apc" id="axpd"></div>';
