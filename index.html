@@ -328,8 +328,8 @@ X.scale(.5,.5);X.imageSmoothingEnabled=false;X.drawImage(s.img,fr*s.w,row*s.h,s.
 /* ---------- battle ---------- */
 let ph='enter',ct=0,bgo=0,modal=0,go=0,dirty=0,tq=[],ti=0,tc=0;
 const EXs=[330,358,384,410,436],EYs=[196,214,192,210,200],bgOf=w=>{const k=Math.floor((w-1)/10)%6;return BG[k]||(BG[k]=mkBg(k))};
-const TIER=w=>w<5?{n:'YẾU',m:.7}:w<10?{n:'TRUNG BÌNH',m:1.2}:{n:'MẠNH',m:1.7};
-function spawn(){const Bw=wave%5==0,k=world(),tr=TIER(wave),sc=Math.pow(1.09,wave-1)*tr.m,n=Bw?3:Math.min(3+(wave/4|0),5);en=[];
+const TIER=w=>w<5?{n:'YẾU',m:.5}:w<10?{n:'TRUNG BÌNH',m:.8}:{n:'MẠNH',m:1.2};
+function spawn(){const Bw=wave%5==0,k=world(),tr=TIER(wave),sc=Math.pow(1.06,wave-1)*tr.m,n=Bw?3:Math.min(3+(wave/4|0),5);en=[];
 for(let i=0;i<n+(Bw?1:0);i++){const b=Bw&&i==n,hp=Math.round((b?700:90)*sc);
 en.push({B:b,k,i,x:(b?430:EXs[i])+170+i*16,y:b?206:EYs[i],tx:b?430:EXs[i],hp,mh:hp,at:Math.round((b?40:24)*sc),cd:0,sp:0,kind:b?WD[k].b[wave%10==0?1:0]:WD[k].m[i%3],en:0,cc:0,a:0,fl:0,dead:0,dt:0,mv:1})}
 ph='enter';ct=0;pr=[];tq=[];ti=0;ev=[];heroes.forEach(u=>{u.stn=u.brn=u.vn=u.wk=u.bf=u.sh=0;u.ox=0;u.tw=null});cut=null;msg((Bw?'BOSS STAGE '+wave:WD[k].n+' - STAGE '+wave)+' · QUÁI '+tr.n)}
@@ -601,13 +601,15 @@ buildCards();hud();requestAnimationFrame(loop);
 const ULR={R:1,SR:1.5,SSR:2,MYT:2.5,SEC:2};
 $('rbp').onclick=()=>msg('NẠP RUBY SẮP RA MẮT');
 /* ---- DANH SÁCH NGƯỜI CHƠI ONLINE (server) ---- */
-async function presList(){if(!DB)return null;const snap=await DB.collection('presence').get();return (snap.docs||[]).map(d=>d.data()).filter(Boolean)}
+async function presList(){if(!DB)return null;const snap=await DB.collection('presence').get();return (snap.docs||[]).map(d=>d.data()).filter(x=>x&&(isNaN(x.t)||Date.now()-x.t<120000))}
 async function presBeat(){try{if(!DB||!UID)return;await DB.doc('presence/'+UID).set({});const list=await presList();if(list)PLN=list.length}catch(e){msg('LỖI ONLINE: '+(e.message||e.code||'không rõ'))}}
 async function showPlayers(){const box=$('pll');$('plm').classList.add('show');box.innerHTML='';
- const list=await presList();if(!list){box.textContent='CHƯA KẾT NỐI';return}
- if(!list.length){box.textContent='CHƯA CÓ AI ONLINE';return}
- list.sort((a,b)=>a.room-b.room).forEach(x=>{const el=document.createElement('div');el.className='ap-item';
-  const t=document.createElement('span');t.textContent='SERVER '+x.room+'  ·  '+x.name+'  ·  ID '+x.uid;el.append(t);box.append(el)})}
+ try{const list=await presList();
+  if(!list){box.textContent='CHƯA KẾT NỐI';return}
+  if(!list.length){box.textContent='CHƯA CÓ AI ONLINE (đã kiểm tra server)';return}
+  list.sort((a,b)=>a.room-b.room).forEach(x=>{const el=document.createElement('div');el.className='ap-item';
+   const t=document.createElement('span');t.textContent='SERVER '+x.room+'  ·  '+x.name+'  ·  ID '+String(x.uid).slice(0,8);el.append(t);box.append(el)})
+ }catch(e){box.textContent='LỖI ĐỌC DANH SÁCH: '+(e.message||e.code||'không rõ')}}
 $('plx').onclick=()=>$('plm').classList.remove('show');
 function startIntro(){
  if(MYNAME()){if(NEW)showFree();return}
@@ -742,11 +744,12 @@ const SB_URL='https://uyummyvevvzsttjarxaq.supabase.co',SB_KEY='sb_publishable_Z
 const SBC=(typeof supabase!=='undefined')?supabase.createClient(SB_URL,SB_KEY):null;
 let ADMIN_OK=false,ADMIN_EMAIL='',SYNC_T=null;
 const OWNER_EMAIL='lephamhoanganh05@gmail.com';
+function tsOf(v){const m=String(v).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.(\d+))?/);if(!m)return NaN;const ms=(m[3]||'').slice(0,3).padEnd(3,'0');return Date.parse(m[1]+'T'+m[2]+'.'+ms+'Z')}
 /* adapter: các chỗ cũ gọi DB.collection/doc được chuyển sang hàm của Supabase */
 function sbDB(){return {
  collection(p){return {async get(){
    if(p==='presence'){const {data,error}=await SBC.from('presence').select('user_id,name,room,last_seen');if(error)throw error;
-     return {docs:(data||[]).map(r=>({id:r.user_id,data:()=>({uid:r.user_id,name:r.name,room:r.room,t:Date.parse(r.last_seen)})}))}}
+     return {docs:(data||[]).map(r=>({id:r.user_id,data:()=>({uid:r.user_id,name:r.name,room:r.room,t:tsOf(r.last_seen)})}))}}
    if(p==='codes'){const {data}=await SBC.rpc('admin_list_codes');
      return {docs:(data||[]).map(r=>({id:r.code,data:()=>({code:r.code,gem:+r.gem,coin:+r.coin,ruby:0,hero:r.hero,exp:r.expires_at?Date.parse(r.expires_at):0})}))}}
    if(p==='admins'){const {data}=await SBC.rpc('admin_list_admins');
