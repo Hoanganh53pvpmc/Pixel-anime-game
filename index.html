@@ -617,7 +617,7 @@ function startIntro(){
  $('nmb').onclick=()=>{const n=$('nmi').value.trim();if(!n){msg('NHẬP TÊN');return}
   localStorage.setItem('pdwname3',n.toUpperCase());if(SBC)SBC.rpc('set_name',{p_name:n.toUpperCase()});$('nm').classList.remove('show');modal=0;refreshAdmins();if(NEW)showFree()}}
 async function claimGifts(){}
-async function claimGiftsServer(){if(!SBC)return;try{const {data,error}=await SBC.rpc('claim_gifts');if(error||!data)return;
+async function claimGiftsServer(){if(!SBC)return;try{const {data,error}=await SBC.rpc('claim_gifts');if(error){msg('LỖI NHẬN QUÀ: '+error.message);return}if(!data)return;
  const r={gem:+data.gem||0,coin:+data.coin||0};const heroes=data.heroes||[];
  if(r.gem||r.coin)applyReward(r);
  heroes.forEach(h=>applyReward({hero:h}));
@@ -646,7 +646,7 @@ const heroOpts=first=>'<option value="">'+first+'</option>'+HD.map(d=>'<option v
 function refresh(){heroes.forEach(u=>u.st=own[u.d.k]||1);restat();save();hud()}
 function applyReward(r,force){if(r.ruby&&force)ruby+=+r.ruby;if(r.gem)gem+=+r.gem;if(r.coin)coins+=+r.coin;if(r.hero&&HD.find(x=>x.k==r.hero))own[r.hero]=Math.min(5,(own[r.hero]||0)+1);refresh()}
 function rewardText(r){const o=[];if(r.ruby)o.push('+'+fmt(r.ruby)+' RUBY');if(r.gem)o.push('+'+fmt(r.gem)+' GEM');if(r.coin)o.push('+'+fmt(r.coin)+' COIN');if(r.hero){const d=HD.find(x=>x.k==r.hero);o.push('HERO '+(d?d.n:r.hero))}return o.join(' ')||'—'}
-async function sendGift(to,reward){if(!SBC){msg('CHƯA KẾT NỐI');return false}
+async function sendGift(to,reward){if(!SBC){msg('CHƯA KẾT NỐI');return false}if(!(reward.gem>0||reward.coin>0||reward.hero)){msg('SỐ LƯỢNG KHÔNG HỢP LỆ');return false}
  const {error}=await SBC.rpc('admin_send_gift',{p_name:to,p_gem:+(reward.gem||0),p_coin:+(reward.coin||0),p_hero:reward.hero||null});
  if(error){msg(error.message);return false}
  await claimGiftsServer();return true}
@@ -660,7 +660,7 @@ function tHero(c){
   if(await sendGift(dest,{hero:k}))msg('ĐÃ TẶNG '+d.n+' → '+dest)}
 }
 function tCur(c){
- c.innerHTML='<div class="ap-row"><select id="axk"><option value="ruby">RUBY ♥</option><option value="gem">GEM ◆</option><option value="coin">COIN ●</option></select><input id="axn" type="number" min="1" placeholder="SỐ LƯỢNG" style="width:14cqw"><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
+ c.innerHTML='<div class="ap-row"><select id="axk"><option value="gem">GEM ◆</option><option value="coin">COIN ●</option></select><input id="axn" type="number" min="1" placeholder="SỐ LƯỢNG" style="width:14cqw"><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axk').value,n=Math.floor(+$('axn').value),to=$('axto').value.trim().toUpperCase();if(!(n>0)){msg('NHẬP SỐ');return}
   if(k=='ruby'){msg('RUBY CHƯA HỖ TRỢ QUA SERVER');return}
   const dest=to||MYNAME();if(!dest){msg('NHẬP TÊN');return}
