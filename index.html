@@ -615,8 +615,13 @@ function startIntro(){
  if(MYNAME()){if(NEW)showFree();return}
  $('nm').classList.add('show');modal=1;
  $('nmb').onclick=()=>{const n=$('nmi').value.trim();if(!n){msg('NHẬP TÊN');return}
-  localStorage.setItem('pdwname3',n.toUpperCase());$('nm').classList.remove('show');modal=0;refreshAdmins();if(NEW)showFree()}}
+  localStorage.setItem('pdwname3',n.toUpperCase());if(SBC)SBC.rpc('set_name',{p_name:n.toUpperCase()});$('nm').classList.remove('show');modal=0;refreshAdmins();if(NEW)showFree()}}
 async function claimGifts(){}
+async function claimGiftsServer(){if(!SBC)return;try{const {data,error}=await SBC.rpc('claim_gifts');if(error||!data)return;
+ const r={gem:+data.gem||0,coin:+data.coin||0};const heroes=data.heroes||[];
+ if(r.gem||r.coin)applyReward(r);
+ heroes.forEach(h=>applyReward({hero:h}));
+ if(r.gem||r.coin||heroes.length)msg('NHẬN QUÀ: '+rewardText({gem:r.gem,coin:r.coin,hero:heroes[0]||null}))}catch(e){}}
 /* người mới: quay miễn phí 1 lần, chắc chắn ra RARE hoặc EPIC */
 const NEW=!localStorage.getItem('pdw4');
 function freeRoll(){const pool=HD.filter(d=>d.r=='R'||d.r=='SR');const d=pool[Math.floor(Math.random()*pool.length)];own[d.k]=(own[d.k]||0)+1;if(!team.length)team=[d.k];return d}
@@ -641,22 +646,25 @@ const heroOpts=first=>'<option value="">'+first+'</option>'+HD.map(d=>'<option v
 function refresh(){heroes.forEach(u=>u.st=own[u.d.k]||1);restat();save();hud()}
 function applyReward(r,force){if(r.ruby&&force)ruby+=+r.ruby;if(r.gem)gem+=+r.gem;if(r.coin)coins+=+r.coin;if(r.hero&&HD.find(x=>x.k==r.hero))own[r.hero]=Math.min(5,(own[r.hero]||0)+1);refresh()}
 function rewardText(r){const o=[];if(r.ruby)o.push('+'+fmt(r.ruby)+' RUBY');if(r.gem)o.push('+'+fmt(r.gem)+' GEM');if(r.coin)o.push('+'+fmt(r.coin)+' COIN');if(r.hero){const d=HD.find(x=>x.k==r.hero);o.push('HERO '+(d?d.n:r.hero))}return o.join(' ')||'—'}
-async function sendGift(to,reward){if(!DB){msg('DB CHƯA SẴN SÀNG');return false}const id=uid();await DB.doc('gifts/'+id).set({...reward,to,id,t:Date.now()});return true}
+async function sendGift(to,reward){if(!SBC){msg('CHƯA KẾT NỐI');return false}
+ const {error}=await SBC.rpc('admin_send_gift',{p_name:to,p_gem:+(reward.gem||0),p_coin:+(reward.coin||0),p_hero:reward.hero||null});
+ if(error){msg(error.message);return false}
+ await claimGiftsServer();return true}
 
 function apTab(t){if(!ADMIN_OK){adminLogin();return}if(t=='logout'){doLogout();return}document.querySelectorAll('#ap .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const c=$('apc');c.innerHTML='';({hero:tHero,cur:tCur,code:tCode,biome:tBiome,adm:tAdm,plr:tPlayers})[t](c)}
 function tHero(c){
  c.innerHTML='<div class="ap-row"><select id="axh">'+heroOpts('▼ CHỌN NHÂN VẬT')+'</select><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axh').value,to=$('axto').value.trim().toUpperCase();if(!k){msg('CHỌN NHÂN VẬT');return}
   const d=HD.find(x=>x.k==k);
-  if(!to||to==MYNAME()){applyReward({hero:k});msg('GAVE '+d.n);return}
-  if(await sendGift(to,{hero:k}))msg('ĐÃ TẶNG '+d.n+' → '+to)}
+  const dest=to||MYNAME();if(!dest){msg('NHẬP TÊN');return}
+  if(await sendGift(dest,{hero:k}))msg('ĐÃ TẶNG '+d.n+' → '+dest)}
 }
 function tCur(c){
  c.innerHTML='<div class="ap-row"><select id="axk"><option value="ruby">RUBY ♥</option><option value="gem">GEM ◆</option><option value="coin">COIN ●</option></select><input id="axn" type="number" min="1" placeholder="SỐ LƯỢNG" style="width:14cqw"><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axk').value,n=Math.floor(+$('axn').value),to=$('axto').value.trim().toUpperCase();if(!(n>0)){msg('NHẬP SỐ');return}
-  if(k=='ruby'&&to&&to!=MYNAME()){msg('RUBY CHỈ TỪ NẠP');return}
-  if(!to||to==MYNAME()){applyReward({[k]:n},1);msg('+'+fmt(n)+' '+RW[k]);return}
-  if(await sendGift(to,{[k]:n}))msg('ĐÃ TẶNG '+fmt(n)+' '+RW[k]+' → '+to)}
+  if(k=='ruby'){msg('RUBY CHƯA HỖ TRỢ QUA SERVER');return}
+  const dest=to||MYNAME();if(!dest){msg('NHẬP TÊN');return}
+  if(await sendGift(dest,{[k]:n}))msg('ĐÃ TẶNG '+fmt(n)+' '+RW[k]+' → '+dest)}
 }
 function tCode(c){
  c.innerHTML='<div class="ap-row"><input id="axcc" placeholder="TÊN CODE (A-Z 0-9)" maxlength="20" style="width:16cqw"><input id="axcg" type="number" placeholder="GEM" style="width:8cqw"><input id="axcn" type="number" placeholder="COIN" style="width:8cqw"><select id="axch">'+heroOpts('KHÔNG NHÂN VẬT')+'</select><input id="axcx" type="number" placeholder="HẠN (GIỜ, trống = vĩnh viễn)" style="width:14cqw"><button id="axcb">TẠO CODE</button></div><div id="axcl" class="apc"></div>';
@@ -824,7 +832,8 @@ setInterval(refreshBiome,1000);refreshBiome();
    UID=us.user.id;DB=sbDB();
    await refreshAdmins();
    if(!ADMIN_OK)await restoreFromServer(false);
-   presBeat();setInterval(presBeat,30000);setInterval(refreshAdmins,60000);
+   if(MYNAME())SBC.rpc('set_name',{p_name:MYNAME()});
+   presBeat();setInterval(presBeat,30000);setInterval(refreshAdmins,60000);claimGiftsServer();setInterval(claimGiftsServer,20000);
  }catch(e){msg('KHÔNG KẾT NỐI ĐƯỢC SERVER')}
 })();
 
