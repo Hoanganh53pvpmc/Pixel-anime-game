@@ -780,7 +780,7 @@ function sbDB(){return {
 /* đồng bộ tiến trình: server kiểm tra, nếu từ chối thì tải lại dữ liệu từ server */
 function syncState(o){if(!SBC)return;clearTimeout(SYNC_T);SYNC_T=setTimeout(async()=>{try{
   const {error}=await SBC.rpc('save_state',{p_state:o});
-  if(error){if(/bất thường|không hợp lệ|khoá/.test(error.message)){msg('SERVER TỪ CHỐI: '+error.message);await restoreFromServer(true)}}
+  if(error){msg('LỖI LƯU: '+error.message);if(/bất thường|không hợp lệ|khoá/.test(error.message))await restoreFromServer(true)}
   else localStorage.setItem('pdwsynced4','1');
  }catch(e){}},3000)}
 async function restoreFromServer(force){
@@ -800,7 +800,7 @@ function adminLogin(){const c=$('apc');
  $('axlb').onclick=async()=>{const {error}=await SBC.auth.signInWithPassword({email:$('axle').value.trim(),password:$('axlp').value});
    if(error){msg('ĐĂNG NHẬP SAI');return}
    await refreshAdmins();
-   if(ADMIN_OK){msg('ĐÃ ĐĂNG NHẬP ADMIN');apTab('hero');presBeat()}
+   if(ADMIN_OK){if(MYNAME())SBC.rpc('set_name',{p_name:MYNAME()});msg('ĐÃ ĐĂNG NHẬP ADMIN');apTab('hero');presBeat()}
    else{msg('KHÔNG PHẢI TÀI KHOẢN ADMIN');await SBC.auth.signOut();await SBC.auth.signInAnonymously();await refreshAdmins()}}}
 async function doLogout(){await SBC.auth.signOut();await SBC.auth.signInAnonymously();await refreshAdmins();$('ap').classList.remove('show')}
 async function tPlayers(c){c.innerHTML='<div class="apc" id="axpl"></div><div class="apc" id="axpd"></div>';
