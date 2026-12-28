@@ -647,6 +647,9 @@ function refresh(){heroes.forEach(u=>u.st=own[u.d.k]||1);restat();save();hud()}
 function applyReward(r,force){if(r.ruby&&force)ruby+=+r.ruby;if(r.gem)gem+=+r.gem;if(r.coin)coins+=+r.coin;if(r.hero&&HD.find(x=>x.k==r.hero))own[r.hero]=Math.min(5,(own[r.hero]||0)+1);refresh()}
 function rewardText(r){const o=[];if(r.ruby)o.push('+'+fmt(r.ruby)+' RUBY');if(r.gem)o.push('+'+fmt(r.gem)+' GEM');if(r.coin)o.push('+'+fmt(r.coin)+' COIN');if(r.hero){const d=HD.find(x=>x.k==r.hero);o.push('HERO '+(d?d.n:r.hero))}return o.join(' ')||'—'}
 async function sendGift(to,reward){if(!SBC){msg('CHƯA KẾT NỐI');return false}if(!(reward.gem>0||reward.coin>0||reward.hero)){msg('SỐ LƯỢNG KHÔNG HỢP LỆ');return false}
+ if(to===MYNAME()){const {data,error}=await SBC.rpc('admin_give_self',{p_gem:+(reward.gem||0),p_coin:+(reward.coin||0),p_hero:reward.hero||null});
+  if(error){msg('LỖI TẶNG: '+error.message);return false}
+  applyReward({gem:+(data.gem||0),coin:+(data.coin||0),hero:(data.heroes&&data.heroes[0])||null});return true}
  const {error}=await SBC.rpc('admin_send_gift',{p_name:to,p_gem:+(reward.gem||0),p_coin:+(reward.coin||0),p_hero:reward.hero||null});
  if(error){msg(error.message);return false}
  await claimGiftsServer();return true}
