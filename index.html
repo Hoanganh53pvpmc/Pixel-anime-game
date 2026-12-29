@@ -660,15 +660,16 @@ function tHero(c){
  c.innerHTML='<div class="ap-row"><select id="axh">'+heroOpts('▼ CHỌN NHÂN VẬT')+'</select><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axh').value,to=$('axto').value.trim().toUpperCase();if(!k){msg('CHỌN NHÂN VẬT');return}
   const d=HD.find(x=>x.k==k);
-  const dest=to||MYNAME();if(!dest){msg('NHẬP TÊN');return}
-  if(await sendGift(dest,{hero:k}))msg('ĐÃ TẶNG '+d.n+' → '+dest)}
+  if(!to||to==MYNAME()){applyReward({hero:k});msg('GAVE '+d.n);return}
+  if(await sendGift(to,{hero:k}))msg('ĐÃ TẶNG '+d.n+' → '+to)}
 }
 function tCur(c){
  c.innerHTML='<div class="ap-row"><select id="axk"><option value="gem">GEM ◆</option><option value="coin">COIN ●</option></select><input id="axn" type="number" min="1" placeholder="SỐ LƯỢNG" style="width:14cqw"><input id="axto" placeholder="TÊN NGƯỜI NHẬN (trống = bản thân)" maxlength="20"><button id="axg">GIVE</button></div>';
  $('axg').onclick=async()=>{const k=$('axk').value,n=Math.floor(+$('axn').value),to=$('axto').value.trim().toUpperCase();if(!(n>0)){msg('NHẬP SỐ');return}
   if(k=='ruby'){msg('RUBY CHƯA HỖ TRỢ QUA SERVER');return}
-  const dest=to||MYNAME();if(!dest){msg('NHẬP TÊN');return}
-  if(await sendGift(dest,{[k]:n}))msg('ĐÃ TẶNG '+fmt(n)+' '+RW[k]+' → '+dest)}
+  if(n>10000000){msg('TỐI ĐA 10 TRIỆU MỖI LẦN');return}
+  if(!to||to==MYNAME()){applyReward({[k]:n},1);msg('+'+fmt(n)+' '+RW[k]);return}
+  if(await sendGift(to,{[k]:n}))msg('ĐÃ TẶNG '+fmt(n)+' '+RW[k]+' → '+to)}
 }
 function tCode(c){
  c.innerHTML='<div class="ap-row"><input id="axcc" placeholder="TÊN CODE (A-Z 0-9)" maxlength="20" style="width:16cqw"><input id="axcg" type="number" placeholder="GEM" style="width:8cqw"><input id="axcn" type="number" placeholder="COIN" style="width:8cqw"><select id="axch">'+heroOpts('KHÔNG NHÂN VẬT')+'</select><input id="axcx" type="number" placeholder="HẠN (GIỜ, trống = vĩnh viễn)" style="width:14cqw"><button id="axcb">TẠO CODE</button></div><div id="axcl" class="apc"></div>';
